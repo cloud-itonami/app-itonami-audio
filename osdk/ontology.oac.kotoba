@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-audio
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.gftdaudioactor.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-audio")
+  (:iri-base "https://itonami.cloud/ns/gftd-audio-actor#")
+
+  (class :gftd-audio-actor/RitsuPersona
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-audio-actor/entityId)
+    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/personaName :gftd-audio-actor/personaKanji :gftd-audio-actor/roleTitle :gftd-audio-actor/personaDescription :gftd-audio-actor/isActive])
+    (:invariant "Sealed intelligence must never be directly accessible outside the governor containment pattern")
+    (:meaning "Containment boundary preventing unauthorized access to generation intelligence"))
+
+  (class :gftd-audio-actor/AudioGenerationJob
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-audio-actor/entityId)
+    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/modality :gftd-audio-actor/status :gftd-audio-actor/leaseId :gftd-audio-actor/tickCount :gftd-audio-actor/budgetRemaining :gftd-audio-actor/startedAt])
+    (:invariant "Long-running generation work must use the durable outer loop, never a StateGraph interrupt")
+    (:meaning "Lease/tick/budget execution model for minutes-scale async generation jobs"))
+
+  (class :gftd-audio-actor/AssetGovernorRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-audio-actor/entityId)
+    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/governorVersion :gftd-audio-actor/containmentEnforced :gftd-audio-actor/lastAuditAt :gftd-audio-actor/violationCount :gftd-audio-actor/sealedIntelligenceHash])
+    (:invariant "Each ledger entry must reference its previous entry to maintain chain integrity")
+    (:meaning "Immutable event chain ensuring auditability and tamper-evidence"))
+
+  (class :gftd-audio-actor/AppendOnlyLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-audio-actor/entityId)
+    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/entryType :gftd-audio-actor/payloadHash :gftd-audio-actor/previousEntryId :gftd-audio-actor/recordedAt :gftd-audio-actor/immutable])
+    (:invariant "Every generation job must declare exactly one modality (music or sfx) before dispatch")
+    (:meaning "Routing gate that dispatches generation jobs to music or SFX pipelines"))
+
+  (class :gftd-audio-actor/MurakumoAsset
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-audio-actor/entityId)
+    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/assetModality :gftd-audio-actor/durationSeconds :gftd-audio-actor/sampleRateHz :gftd-audio-actor/storagePath :gftd-audio-actor/publicationStatus :gftd-audio-actor/generatedAt])
+    (:invariant "Generated assets must preserve intentional silence; density alone is not a quality metric")
+    (:meaning "Quality invariant ensuring generated audio respects silence and negative space"))
+
+  (class :gftd-audio-actor/CoScientistTournamentRound
+    (:extends [:kotoba/Resource])
+    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
+    (:primary-key :gftd-audio-actor/entityId)
+    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/roundNumber :gftd-audio-actor/participantCount :gftd-audio-actor/judgeVerdict :gftd-audio-actor/winningCandidateId :gftd-audio-actor/concludedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A tournament round where co-scientist agents compete to produce audio generation candidates evaluated by the judge module."))
+
+  (relation :gftd-audio-actor/governedByAssetGovernor
+    (:from :gftd-audio-actor/MurakumoAsset)
+    (:to :gftd-audio-actor/AssetGovernorRecord)
+    (:foreign-key :gftd-audio-actor/entityId))
+
+  (relation :gftd-audio-actor/recordedInLedger
+    (:from :gftd-audio-actor/MurakumoAsset)
+    (:to :gftd-audio-actor/AppendOnlyLedgerEntry)
+    (:foreign-key :gftd-audio-actor/entityId))
+
+  (relation :gftd-audio-actor/producedByGenerationJob
+    (:from :gftd-audio-actor/MurakumoAsset)
+    (:to :gftd-audio-actor/AudioGenerationJob)
+    (:foreign-key :gftd-audio-actor/entityId))
+
+  (relation :gftd-audio-actor/evaluatedInTournament
+    (:from :gftd-audio-actor/AudioGenerationJob)
+    (:to :gftd-audio-actor/CoScientistTournamentRound)
+    (:foreign-key :gftd-audio-actor/entityId))
+
+  (relation :gftd-audio-actor/operatedByPersona
+    (:from :gftd-audio-actor/AudioGenerationJob)
+    (:to :gftd-audio-actor/RitsuPersona)
+    (:foreign-key :gftd-audio-actor/entityId))
+
+  (action :gftd-audio-actor/initiate-murakumo-generation
+    (:target :gftd-audio-actor/AudioGenerationJob)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a new durable outer-loop generation job for music or SFX production under the lease/tick/budget pattern."))
+
+  (action :gftd-audio-actor/enforce-asset-governance
+    (:target :gftd-audio-actor/AssetGovernorRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Apply the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment check to an audio asset."))
+
+  (action :gftd-audio-actor/append-ledger-entry
+    (:target :gftd-audio-actor/AppendOnlyLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record an immutable event in the append-only ledger with chain integrity verification."))
+
+  (action :gftd-audio-actor/publish-audio-asset
+    (:target :gftd-audio-actor/MurakumoAsset)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition an audio asset from reviewed to published status after governance approval."))
+
+  (action :gftd-audio-actor/conclude-tournament-round
+    (:target :gftd-audio-actor/CoScientistTournamentRound)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalize a co-scientist tournament round with judge verdict and winning candidate selection."))
+
+)
