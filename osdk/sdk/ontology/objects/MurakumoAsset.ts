@@ -1,9 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AssetGovernorRecord } from './AssetGovernorRecord.js';
-import type { AppendOnlyLedgerEntry } from './AppendOnlyLedgerEntry.js';
 import type { AudioGenerationJob } from './AudioGenerationJob.js';
+import type { CoScientistTournamentRound } from './CoScientistTournamentRound.js';
+import type { AssetGovernorRecord } from './AssetGovernorRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,33 +19,47 @@ import type {
 
 export namespace MurakumoAsset {
   export type PropertyKeys =
-    | 'assetModality'
+    | 'assetId'
+    | 'assetType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'durationSeconds'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
     | 'governanceStatus'
-    | 'publicationStatus'
+    | 'jobId'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'sampleRateHz'
-    | 'storagePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedAssets: AssetGovernorRecord.ObjectSet;
-    readonly ledgerEntries: AppendOnlyLedgerEntry.ObjectSet;
-    readonly producedAssets: AudioGenerationJob.ObjectSet;
+    readonly governorRecords: AssetGovernorRecord.ObjectSet;
+    readonly sourceJob: $SingleLinkAccessor<AudioGenerationJob>;
+    readonly tournamentRounds: CoScientistTournamentRound.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetModality'
+     *   display name: 'AssetId'
      */
-    readonly assetModality: $PropType['string'] | undefined;
+    readonly assetId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssetType'
+     */
+    readonly assetType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,21 +81,9 @@ export namespace MurakumoAsset {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -91,21 +93,33 @@ export namespace MurakumoAsset {
     /**
      *   property status: active
      *
-     *   display name: 'PublicationStatus'
+     *   display name: 'JobId'
      */
-    readonly publicationStatus: $PropType['string'] | undefined;
+    readonly jobId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedAt'
+     */
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SampleRateHz'
      */
     readonly sampleRateHz: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'StoragePath'
-     */
-    readonly storagePath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,17 +153,17 @@ export interface MurakumoAsset extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MurakumoAsset';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'assetId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MurakumoAsset.ObjectSet;
     props: MurakumoAsset.Props;
     linksType: MurakumoAsset.Links;
     strictProps: MurakumoAsset.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'assetId';
     apiName: 'MurakumoAsset';
-    description: 'A generated audio asset (music track or SFX clip) produced by the Murakumo generation system under governor oversight.';
-    displayName: 'Murakumo Audio Asset';
+    description: 'A generated audio artifact (music track or SFX clip) produced by the Murakumo engine and subject to governor admission.';
+    displayName: 'Murakumo Asset';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,26 +171,38 @@ export interface MurakumoAsset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedAssets: $ObjectMetadata.Link<AssetGovernorRecord, true>;
-      ledgerEntries: $ObjectMetadata.Link<AppendOnlyLedgerEntry, true>;
-      producedAssets: $ObjectMetadata.Link<AudioGenerationJob, true>;
+      governorRecords: $ObjectMetadata.Link<AssetGovernorRecord, true>;
+      sourceJob: $ObjectMetadata.Link<AudioGenerationJob, false>;
+      tournamentRounds: $ObjectMetadata.Link<CoScientistTournamentRound, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'assetId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssetModality'
+       *   display name: 'AssetId'
        */
-      assetModality: $PropertyDef<'string', 'nullable', 'single'>;
+      assetId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssetType'
+       */
+      assetType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,21 +224,9 @@ export interface MurakumoAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,21 +236,33 @@ export interface MurakumoAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PublicationStatus'
+       *   display name: 'JobId'
        */
-      publicationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      jobId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedAt'
+       */
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SampleRateHz'
        */
       sampleRateHz: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'StoragePath'
-       */
-      storagePath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,7 +278,7 @@ export interface MurakumoAsset extends $ObjectTypeDefinition {
     };
     rid: 'ri.MurakumoAsset';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'assetId';
     type: 'object';
     visibility: undefined;
   };
@@ -262,7 +288,7 @@ export const MurakumoAsset = {
   type: 'object',
   apiName: 'MurakumoAsset',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'assetId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MurakumoAsset',

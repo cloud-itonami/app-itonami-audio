@@ -2,8 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MurakumoAsset } from './MurakumoAsset.js';
-import type { CoScientistTournamentRound } from './CoScientistTournamentRound.js';
 import type { RitsuPersona } from './RitsuPersona.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,33 +20,48 @@ import type {
 
 export namespace AudioGenerationJob {
   export type PropertyKeys =
-    | 'budgetRemaining'
+    | 'budgetTokens'
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'leaseId'
+    | 'jobId'
     | 'modality'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
     | 'status'
-    | 'tickCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly operatedJobs: RitsuPersona.ObjectSet;
-    readonly producingJob: $SingleLinkAccessor<MurakumoAsset>;
-    readonly tournamentRounds: CoScientistTournamentRound.ObjectSet;
+    readonly producedAssets: MurakumoAsset.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BudgetRemaining'
+     *   display name: 'BudgetTokens'
      */
-    readonly budgetRemaining: $PropType['double'] | undefined;
+    readonly budgetTokens: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -61,12 +77,6 @@ export namespace AudioGenerationJob {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,15 +89,27 @@ export namespace AudioGenerationJob {
     /**
      *   property status: active
      *
-     *   display name: 'LeaseId'
+     *   display name: 'JobId'
      */
-    readonly leaseId: $PropType['string'] | undefined;
+    readonly jobId: $PropType['string'];
     /**
      *   property status: active
      *
      *   display name: 'Modality'
      */
     readonly modality: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,12 +122,6 @@ export namespace AudioGenerationJob {
      *   display name: 'Status'
      */
     readonly status: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TickCount'
-     */
-    readonly tickCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,16 +155,16 @@ export interface AudioGenerationJob extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AudioGenerationJob';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'jobId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AudioGenerationJob.ObjectSet;
     props: AudioGenerationJob.Props;
     linksType: AudioGenerationJob.Links;
     strictProps: AudioGenerationJob.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'jobId';
     apiName: 'AudioGenerationJob';
-    description: 'A durable outer-loop job for generating music or SFX assets via Murakumo, running asynchronously on minutes-scale lease/tick/budget cycles.';
+    description: 'An async Murakumo generation job producing music or SFX assets; minutes-scale work managed by the durable outer loop (lease/tick/budget).';
     displayName: 'Audio Generation Job';
     icon: {
       type: 'blueprint';
@@ -157,26 +173,39 @@ export interface AudioGenerationJob extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       operatedJobs: $ObjectMetadata.Link<RitsuPersona, true>;
-      producingJob: $ObjectMetadata.Link<MurakumoAsset, false>;
-      tournamentRounds: $ObjectMetadata.Link<CoScientistTournamentRound, true>;
+      producedAssets: $ObjectMetadata.Link<MurakumoAsset, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'jobId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'BudgetRemaining'
+       *   display name: 'BudgetTokens'
        */
-      budgetRemaining: $PropertyDef<'double', 'nullable', 'single'>;
+      budgetTokens: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,12 +221,6 @@ export interface AudioGenerationJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,15 +233,27 @@ export interface AudioGenerationJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LeaseId'
+       *   display name: 'JobId'
        */
-      leaseId: $PropertyDef<'string', 'nullable', 'single'>;
+      jobId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Modality'
        */
       modality: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,12 +269,6 @@ export interface AudioGenerationJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TickCount'
-       */
-      tickCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -252,7 +281,7 @@ export interface AudioGenerationJob extends $ObjectTypeDefinition {
     };
     rid: 'ri.AudioGenerationJob';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'jobId';
     type: 'object';
     visibility: undefined;
   };
@@ -262,7 +291,7 @@ export const AudioGenerationJob = {
   type: 'object',
   apiName: 'AudioGenerationJob',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'jobId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AudioGenerationJob',

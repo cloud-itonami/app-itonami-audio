@@ -11,10 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishAudioAsset {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assetModality: {
-      displayName: 'AssetModality';
+    assetId: {
+      displayName: 'AssetId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    assetType: {
+      displayName: 'AssetType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -35,23 +47,11 @@ export namespace publishAudioAsset {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    generatedAt: {
-      displayName: 'GeneratedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -59,8 +59,26 @@ export namespace publishAudioAsset {
       nullable: false;
       type: 'string';
     };
-    publicationStatus: {
-      displayName: 'PublicationStatus';
+    jobId: {
+      displayName: 'JobId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -68,14 +86,8 @@ export namespace publishAudioAsset {
     sampleRateHz: {
       displayName: 'SampleRateHz';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    storagePath: {
-      displayName: 'StoragePath';
-      multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +104,14 @@ export namespace publishAudioAsset {
   };
 
   /**
-   * Transition an audio asset from reviewed to published status after governance approval.
+   * Publishes a governance-admitted Murakumo asset to the Datalad storage profile for downstream consumption.
    */
   export interface Params {
-    readonly assetModality: ActionParam.PrimitiveType<'string'>;
+    readonly assetId: ActionParam.PrimitiveType<'string'>;
+
+    readonly assetType: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,19 +119,19 @@ export namespace publishAudioAsset {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
-
-    readonly generatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly publicationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly jobId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sampleRateHz: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly storagePath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sampleRateHz?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace publishAudioAsset {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Transition an audio asset from reviewed to published status after governance approval.
+     * Publishes a governance-admitted Murakumo asset to the Datalad storage profile for downstream consumption.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishAudioAsset.Params,
@@ -140,30 +156,32 @@ export namespace publishAudioAsset {
 }
 
 /**
- * Transition an audio asset from reviewed to published status after governance approval.
+ * Publishes a governance-admitted Murakumo asset to the Datalad storage profile for downstream consumption.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} assetModality
+ * @param {ActionParam.PrimitiveType<"string">} assetId
+ * @param {ActionParam.PrimitiveType<"string">} assetType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"double">} durationSeconds
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [publicationStatus]
- * @param {ActionParam.PrimitiveType<"integer">} sampleRateHz
- * @param {ActionParam.PrimitiveType<"string">} [storagePath]
+ * @param {ActionParam.PrimitiveType<"string">} [jobId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [sampleRateHz]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishAudioAsset extends ActionDefinition<publishAudioAsset.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishAudioAsset';
-    description: 'Transition an audio asset from reviewed to published status after governance approval.';
+    description: 'Publishes a governance-admitted Murakumo asset to the Datalad storage profile for downstream consumption.';
     displayName: 'Publish Audio Asset';
     modifiedEntities: {
       MurakumoAsset: {

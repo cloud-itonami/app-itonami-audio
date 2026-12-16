@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MurakumoAsset } from './MurakumoAsset.js';
+import type { AppendOnlyLedgerEntry } from './AppendOnlyLedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,46 @@ import type {
 
 export namespace AssetGovernorRecord {
   export type PropertyKeys =
+    | 'admissionDecision'
+    | 'assetId'
+    | 'canonicalTargetId'
     | 'containmentEnforced'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorVersion'
-    | 'lastAuditAt'
-    | 'sealedIntelligenceHash'
+    | 'governorId'
+    | 'ontologyVerificationState'
+    | 'policyVersion'
+    | 'repositoryAnchorId'
+    | 'reviewedAt'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'violationCount';
+    | 'validationDigest';
 
   export interface Links {
-    readonly governingRecord: $SingleLinkAccessor<MurakumoAsset>;
+    readonly governedAsset: $SingleLinkAccessor<MurakumoAsset>;
+    readonly ledgerEntries: AppendOnlyLedgerEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AdmissionDecision'
+     */
+    readonly admissionDecision: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssetId'
+     */
+    readonly assetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +79,6 @@ export namespace AssetGovernorRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,21 +91,33 @@ export namespace AssetGovernorRecord {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorVersion'
+     *   display name: 'GovernorId'
      */
-    readonly governorVersion: $PropType['string'] | undefined;
+    readonly governorId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'LastAuditAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastAuditAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SealedIntelligenceHash'
+     *   display name: 'PolicyVersion'
      */
-    readonly sealedIntelligenceHash: $PropType['string'] | undefined;
+    readonly policyVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReviewedAt'
+     */
+    readonly reviewedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +130,6 @@ export namespace AssetGovernorRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ViolationCount'
-     */
-    readonly violationCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +151,16 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AssetGovernorRecord';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'governorId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AssetGovernorRecord.ObjectSet;
     props: AssetGovernorRecord.Props;
     linksType: AssetGovernorRecord.Links;
     strictProps: AssetGovernorRecord.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'governorId';
     apiName: 'AssetGovernorRecord';
-    description: 'Governance record for audio assets, enforcing the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment pattern.';
+    description: 'An independent governor record that enforces containment policy on Murakumo assets — sealed intelligence ⊣ independent governor ⊣ append-only ledger.';
     displayName: 'Asset Governor Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +169,37 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingRecord: $ObjectMetadata.Link<MurakumoAsset, false>;
+      governedAsset: $ObjectMetadata.Link<MurakumoAsset, false>;
+      ledgerEntries: $ObjectMetadata.Link<AppendOnlyLedgerEntry, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'governorId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AdmissionDecision'
+       */
+      admissionDecision: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssetId'
+       */
+      assetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +221,6 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,21 +233,33 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorVersion'
+       *   display name: 'GovernorId'
        */
-      governorVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      governorId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastAuditAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastAuditAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SealedIntelligenceHash'
+       *   display name: 'PolicyVersion'
        */
-      sealedIntelligenceHash: $PropertyDef<'string', 'nullable', 'single'>;
+      policyVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReviewedAt'
+       */
+      reviewedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,16 +272,10 @@ export interface AssetGovernorRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ViolationCount'
-       */
-      violationCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.AssetGovernorRecord';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'governorId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +285,7 @@ export const AssetGovernorRecord = {
   type: 'object',
   apiName: 'AssetGovernorRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'governorId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AssetGovernorRecord',

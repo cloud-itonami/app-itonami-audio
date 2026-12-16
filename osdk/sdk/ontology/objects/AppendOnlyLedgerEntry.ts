@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MurakumoAsset } from './MurakumoAsset.js';
+import type { AssetGovernorRecord } from './AssetGovernorRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,33 @@ import type {
 
 export namespace AppendOnlyLedgerEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
-    | 'entryType'
+    | 'entryId'
+    | 'eventType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'immutable'
-    | 'payloadHash'
-    | 'previousEntryId'
+    | 'governorId'
+    | 'isImmutable'
+    | 'ontologyVerificationState'
+    | 'payloadDigest'
     | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly recordedAsset: $SingleLinkAccessor<MurakumoAsset>;
+    readonly sourceGovernorRecord: $SingleLinkAccessor<AssetGovernorRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,15 +59,15 @@ export namespace AppendOnlyLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EntryId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entryId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntryType'
+     *   display name: 'EventType'
      */
-    readonly entryType: $PropType['string'] | undefined;
+    readonly eventType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +83,39 @@ export namespace AppendOnlyLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'Immutable'
+     *   display name: 'GovernorId'
      */
-    readonly immutable: $PropType['boolean'] | undefined;
+    readonly governorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadHash'
+     *   display name: 'IsImmutable'
      */
-    readonly payloadHash: $PropType['string'] | undefined;
+    readonly isImmutable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PreviousEntryId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly previousEntryId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PayloadDigest'
+     */
+    readonly payloadDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RecordedAt'
      */
     readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface AppendOnlyLedgerEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AppendOnlyLedgerEntry';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'entryId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AppendOnlyLedgerEntry.ObjectSet;
     props: AppendOnlyLedgerEntry.Props;
     linksType: AppendOnlyLedgerEntry.Links;
     strictProps: AppendOnlyLedgerEntry.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'entryId';
     apiName: 'AppendOnlyLedgerEntry';
-    description: 'An immutable entry in the append-only ledger recording audio generation events, governance decisions, and asset lifecycle transitions.';
+    description: 'An immutable entry in the append-only ledger recording governance decisions, tournament outcomes, and asset lifecycle events.';
     displayName: 'Append-Only Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,24 @@ export interface AppendOnlyLedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      recordedAsset: $ObjectMetadata.Link<MurakumoAsset, false>;
+      sourceGovernorRecord: $ObjectMetadata.Link<AssetGovernorRecord, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'entryId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +200,15 @@ export interface AppendOnlyLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EntryId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntryType'
+       *   display name: 'EventType'
        */
-      entryType: $PropertyDef<'string', 'nullable', 'single'>;
+      eventType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +224,39 @@ export interface AppendOnlyLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Immutable'
+       *   display name: 'GovernorId'
        */
-      immutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      governorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadHash'
+       *   display name: 'IsImmutable'
        */
-      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PreviousEntryId'
+       *   display name: 'OntologyVerificationState'
        */
-      previousEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PayloadDigest'
+       */
+      payloadDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RecordedAt'
        */
       recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface AppendOnlyLedgerEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.AppendOnlyLedgerEntry';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'entryId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const AppendOnlyLedgerEntry = {
   type: 'object',
   apiName: 'AppendOnlyLedgerEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'entryId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AppendOnlyLedgerEntry',

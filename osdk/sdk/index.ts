@@ -15,7 +15,9 @@ export {
   AssetGovernorRecord,
   AudioGenerationJob,
   CoScientistTournamentRound,
+  RepositoryAnchor,
   MurakumoAsset,
+  SekaiShushuDomain,
   RitsuPersona,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

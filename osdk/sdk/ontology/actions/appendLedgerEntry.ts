@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace appendLedgerEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,14 +29,14 @@ export namespace appendLedgerEntry {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
+    entryId: {
+      displayName: 'EntryId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    entryType: {
-      displayName: 'EntryType';
+    eventType: {
+      displayName: 'EventType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,20 +53,26 @@ export namespace appendLedgerEntry {
       nullable: false;
       type: 'string';
     };
-    immutable: {
-      displayName: 'Immutable';
+    governorId: {
+      displayName: 'GovernorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    isImmutable: {
+      displayName: 'IsImmutable';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    payloadHash: {
-      displayName: 'PayloadHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    previousEntryId: {
-      displayName: 'PreviousEntryId';
+    payloadDigest: {
+      displayName: 'PayloadDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -68,8 +80,14 @@ export namespace appendLedgerEntry {
     recordedAt: {
       displayName: 'RecordedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace appendLedgerEntry {
   };
 
   /**
-   * Record an immutable event in the append-only ledger with chain integrity verification.
+   * Appends an immutable event record to the append-only ledger for audit and containment traceability.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly entryId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entryType: ActionParam.PrimitiveType<'string'>;
+    readonly eventType: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly immutable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly governorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly payloadHash: ActionParam.PrimitiveType<'string'>;
+    readonly isImmutable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly previousEntryId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly payloadDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly recordedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace appendLedgerEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record an immutable event in the append-only ledger with chain integrity verification.
+     * Appends an immutable event record to the append-only ledger for audit and containment traceability.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: appendLedgerEntry.Params,
@@ -132,29 +156,32 @@ export namespace appendLedgerEntry {
 }
 
 /**
- * Record an immutable event in the append-only ledger with chain integrity verification.
+ * Appends an immutable event record to the append-only ledger for audit and containment traceability.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} entryType
+ * @param {ActionParam.PrimitiveType<"string">} entryId
+ * @param {ActionParam.PrimitiveType<"string">} eventType
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [immutable]
- * @param {ActionParam.PrimitiveType<"string">} payloadHash
- * @param {ActionParam.PrimitiveType<"string">} previousEntryId
- * @param {ActionParam.PrimitiveType<"timestamp">} [recordedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [governorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isImmutable]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} payloadDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} recordedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface appendLedgerEntry extends ActionDefinition<appendLedgerEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'appendLedgerEntry';
-    description: 'Record an immutable event in the append-only ledger with chain integrity verification.';
+    description: 'Appends an immutable event record to the append-only ledger for audit and containment traceability.';
     displayName: 'Append Ledger Entry';
     modifiedEntities: {
       AppendOnlyLedgerEntry: {

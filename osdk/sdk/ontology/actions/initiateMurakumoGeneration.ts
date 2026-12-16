@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateMurakumoGeneration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    budgetRemaining: {
-      displayName: 'BudgetRemaining';
+    budgetTokens: {
+      displayName: 'BudgetTokens';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,12 +41,6 @@ export namespace initiateMurakumoGeneration {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,8 +53,8 @@ export namespace initiateMurakumoGeneration {
       nullable: false;
       type: 'string';
     };
-    leaseId: {
-      displayName: 'LeaseId';
+    jobId: {
+      displayName: 'JobId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,10 +65,22 @@ export namespace initiateMurakumoGeneration {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     status: {
@@ -70,12 +88,6 @@ export namespace initiateMurakumoGeneration {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    tickCount: {
-      displayName: 'TickCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,30 +104,34 @@ export namespace initiateMurakumoGeneration {
   };
 
   /**
-   * Create a new durable outer-loop generation job for music or SFX production under the lease/tick/budget pattern.
+   * Dispatches a new Murakumo generation job for music or SFX production, allocating token budget and setting egress posture.
    */
   export interface Params {
-    readonly budgetRemaining?: ActionParam.PrimitiveType<'double'> | null;
+    readonly budgetTokens?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly leaseId: ActionParam.PrimitiveType<'string'>;
+    readonly jobId: ActionParam.PrimitiveType<'string'>;
 
     readonly modality: ActionParam.PrimitiveType<'string'>;
 
-    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly status: ActionParam.PrimitiveType<'string'>;
-
-    readonly tickCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace initiateMurakumoGeneration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new durable outer-loop generation job for music or SFX production under the lease/tick/budget pattern.
+     * Dispatches a new Murakumo generation job for music or SFX production, allocating token budget and setting egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateMurakumoGeneration.Params,
@@ -140,30 +156,32 @@ export namespace initiateMurakumoGeneration {
 }
 
 /**
- * Create a new durable outer-loop generation job for music or SFX production under the lease/tick/budget pattern.
+ * Dispatches a new Murakumo generation job for music or SFX production, allocating token budget and setting egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [budgetRemaining]
+ * @param {ActionParam.PrimitiveType<"integer">} [budgetTokens]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} leaseId
+ * @param {ActionParam.PrimitiveType<"string">} jobId
  * @param {ActionParam.PrimitiveType<"string">} modality
- * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"string">} status
- * @param {ActionParam.PrimitiveType<"integer">} [tickCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateMurakumoGeneration extends ActionDefinition<initiateMurakumoGeneration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateMurakumoGeneration';
-    description: 'Create a new durable outer-loop generation job for music or SFX production under the lease/tick/budget pattern.';
+    description: 'Dispatches a new Murakumo generation job for music or SFX production, allocating token budget and setting egress posture.';
     displayName: 'Initiate Murakumo Generation';
     modifiedEntities: {
       AudioGenerationJob: {
