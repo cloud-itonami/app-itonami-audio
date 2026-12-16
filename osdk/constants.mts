@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-audio" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-audio-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.gftdaudioactor" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.itonamiaudioactor" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiAudio" as const;
-export const ONTOLOGY_DISPLAY_NAME = "GFTD Audio Actor Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the dual-modality (music + SFX) free-generation loop actor Ritsu, governing sealed intelligence, independent governance, and append-only ledger workflows." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/gftd-audio-actor-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Itonami Audio Actor Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the gftd-audio-actor free music and SFX generation pipeline, modelling the sealed-intelligence / independent-governor / append-only-ledger containment pattern with co-scientist t" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "itonamiAudioActorToRepositoryAnchor",
+    "fromObject": "AudioGenerationJob",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "itonamiAudioActorToCanonicalParent",
+    "fromObject": "AudioGenerationJob",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 1 as const;
+export const SDK_PACKAGE_NAME = "@itonami/itonami-audio-actor-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,33 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "RitsuPersona": "entityId",
-  "AudioGenerationJob": "entityId",
-  "AssetGovernorRecord": "entityId",
-  "AppendOnlyLedgerEntry": "entityId",
-  "MurakumoAsset": "entityId",
-  "CoScientistTournamentRound": "entityId"
+  "AudioGenerationJob": "jobId",
+  "MurakumoAsset": "assetId",
+  "CoScientistTournamentRound": "roundId",
+  "AssetGovernorRecord": "governorId",
+  "AppendOnlyLedgerEntry": "entryId",
+  "RitsuPersona": "personaId"
 } as const;
 export const ACTION_BINDINGS = {
   "initiate-murakumo-generation": {
     "objectType": "AudioGenerationJob",
-    "primaryKey": "entityId"
-  },
-  "enforce-asset-governance": {
-    "objectType": "AssetGovernorRecord",
-    "primaryKey": "entityId"
-  },
-  "append-ledger-entry": {
-    "objectType": "AppendOnlyLedgerEntry",
-    "primaryKey": "entityId"
-  },
-  "publish-audio-asset": {
-    "objectType": "MurakumoAsset",
-    "primaryKey": "entityId"
+    "primaryKey": "jobId"
   },
   "conclude-tournament-round": {
     "objectType": "CoScientistTournamentRound",
-    "primaryKey": "entityId"
+    "primaryKey": "roundId"
+  },
+  "enforce-asset-governance": {
+    "objectType": "AssetGovernorRecord",
+    "primaryKey": "governorId"
+  },
+  "append-ledger-entry": {
+    "objectType": "AppendOnlyLedgerEntry",
+    "primaryKey": "entryId"
+  },
+  "publish-audio-asset": {
+    "objectType": "MurakumoAsset",
+    "primaryKey": "assetId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

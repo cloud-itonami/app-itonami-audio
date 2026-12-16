@@ -11,10 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enforceAssetGovernance {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    admissionDecision: {
+      displayName: 'AdmissionDecision';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    assetId: {
+      displayName: 'AssetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     containmentEnforced: {
       displayName: 'ContainmentEnforced';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
     createdAt: {
@@ -29,12 +47,6 @@ export namespace enforceAssetGovernance {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,23 +59,35 @@ export namespace enforceAssetGovernance {
       nullable: false;
       type: 'string';
     };
-    governorVersion: {
-      displayName: 'GovernorVersion';
+    governorId: {
+      displayName: 'GovernorId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    lastAuditAt: {
-      displayName: 'LastAuditAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    sealedIntelligenceHash: {
-      displayName: 'SealedIntelligenceHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    policyVersion: {
+      displayName: 'PolicyVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    reviewedAt: {
+      displayName: 'ReviewedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,47 +101,47 @@ export namespace enforceAssetGovernance {
       nullable: false;
       type: 'string';
     };
-    violationCount: {
-      displayName: 'ViolationCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Apply the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment check to an audio asset.
+   * Applies the independent governor policy to a Murakumo asset, producing an admission decision under the containment pattern.
    */
   export interface Params {
-    readonly containmentEnforced: ActionParam.PrimitiveType<'boolean'>;
+    readonly admissionDecision: ActionParam.PrimitiveType<'string'>;
+
+    readonly assetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly containmentEnforced?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly governorVersion: ActionParam.PrimitiveType<'string'>;
+    readonly governorId: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastAuditAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sealedIntelligenceHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly policyVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly reviewedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly violationCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Apply the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment check to an audio asset.
+     * Applies the independent governor policy to a Murakumo asset, producing an admission decision under the containment pattern.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enforceAssetGovernance.Params,
@@ -132,29 +156,32 @@ export namespace enforceAssetGovernance {
 }
 
 /**
- * Apply the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment check to an audio asset.
+ * Applies the independent governor policy to a Murakumo asset, producing an admission decision under the containment pattern.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} containmentEnforced
+ * @param {ActionParam.PrimitiveType<"string">} admissionDecision
+ * @param {ActionParam.PrimitiveType<"string">} [assetId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [containmentEnforced]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} governorVersion
- * @param {ActionParam.PrimitiveType<"timestamp">} lastAuditAt
- * @param {ActionParam.PrimitiveType<"string">} [sealedIntelligenceHash]
+ * @param {ActionParam.PrimitiveType<"string">} governorId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} policyVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} reviewedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [violationCount]
  */
 export interface enforceAssetGovernance extends ActionDefinition<enforceAssetGovernance.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enforceAssetGovernance';
-    description: 'Apply the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment check to an audio asset.';
+    description: 'Applies the independent governor policy to a Murakumo asset, producing an admission decision under the containment pattern.';
     displayName: 'Enforce Asset Governance';
     modifiedEntities: {
       AssetGovernorRecord: {

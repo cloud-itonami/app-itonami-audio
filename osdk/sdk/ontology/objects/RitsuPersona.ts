@@ -17,16 +17,19 @@ import type {
 
 export namespace RitsuPersona {
   export type PropertyKeys =
+    | 'activeSince'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'personaDescription'
-    | 'personaKanji'
+    | 'jobId'
+    | 'ontologyVerificationState'
+    | 'personaDigest'
+    | 'personaId'
     | 'personaName'
-    | 'roleTitle'
+    | 'repositoryAnchorId'
+    | 'role'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -35,6 +38,18 @@ export namespace RitsuPersona {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'ActiveSince'
+     */
+    readonly activeSince: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,12 +65,6 @@ export namespace RitsuPersona {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -68,21 +77,27 @@ export namespace RitsuPersona {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'JobId'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly jobId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PersonaDescription'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly personaDescription: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PersonaKanji'
+     *   display name: 'PersonaDigest'
      */
-    readonly personaKanji: $PropType['string'] | undefined;
+    readonly personaDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PersonaId'
+     */
+    readonly personaId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -92,9 +107,15 @@ export namespace RitsuPersona {
     /**
      *   property status: active
      *
-     *   display name: 'RoleTitle'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly roleTitle: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Role'
+     */
+    readonly role: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,17 +149,17 @@ export interface RitsuPersona extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RitsuPersona';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'personaId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RitsuPersona.ObjectSet;
     props: RitsuPersona.Props;
     linksType: RitsuPersona.Links;
     strictProps: RitsuPersona.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'personaId';
     apiName: 'RitsuPersona';
-    description: 'The persona definition for Ritsu (リツ), the composer actor responsible for music and SFX generation with emphasis on silence and whitespace.';
-    displayName: 'Ritsu Composer Persona';
+    description: "The persona record for リツ (Ritsu), the composer actor — '静けさを恐れない作曲家。曲もSFXも間を大事にする — 音数より余白で語る。'";
+    displayName: 'Ritsu Persona';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +167,30 @@ export interface RitsuPersona extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       operatingPersona: $ObjectMetadata.Link<AudioGenerationJob, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'personaId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'ActiveSince'
+       */
+      activeSince: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,12 +206,6 @@ export interface RitsuPersona extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -191,21 +218,27 @@ export interface RitsuPersona extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'JobId'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      jobId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PersonaDescription'
+       *   display name: 'OntologyVerificationState'
        */
-      personaDescription: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PersonaKanji'
+       *   display name: 'PersonaDigest'
        */
-      personaKanji: $PropertyDef<'string', 'nullable', 'single'>;
+      personaDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PersonaId'
+       */
+      personaId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +248,15 @@ export interface RitsuPersona extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RoleTitle'
+       *   display name: 'RepositoryAnchorId'
        */
-      roleTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Role'
+       */
+      role: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface RitsuPersona extends $ObjectTypeDefinition {
     };
     rid: 'ri.RitsuPersona';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'personaId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const RitsuPersona = {
   type: 'object',
   apiName: 'RitsuPersona',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'personaId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RitsuPersona',

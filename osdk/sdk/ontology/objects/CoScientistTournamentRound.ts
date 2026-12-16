@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { AudioGenerationJob } from './AudioGenerationJob.js';
+import type { MurakumoAsset } from './MurakumoAsset.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,46 @@ import type {
 
 export namespace CoScientistTournamentRound {
   export type PropertyKeys =
+    | 'assetId'
+    | 'candidateCount'
+    | 'canonicalTargetId'
     | 'concludedAt'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'judgeVerdict'
-    | 'participantCount'
+    | 'isConcluded'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'roundId'
     | 'roundNumber'
     | 'updatedAt'
     | 'validationDigest'
-    | 'winningCandidateId';
+    | 'winnerAssetId';
 
   export interface Links {
-    readonly evaluatingJob: $SingleLinkAccessor<AudioGenerationJob>;
+    readonly evaluatedAssets: $SingleLinkAccessor<MurakumoAsset>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AssetId'
+     */
+    readonly assetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CandidateCount'
+     */
+    readonly candidateCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,12 +78,6 @@ export namespace CoScientistTournamentRound {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,15 +90,27 @@ export namespace CoScientistTournamentRound {
     /**
      *   property status: active
      *
-     *   display name: 'JudgeVerdict'
+     *   display name: 'IsConcluded'
      */
-    readonly judgeVerdict: $PropType['string'] | undefined;
+    readonly isConcluded: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParticipantCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly participantCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoundId'
+     */
+    readonly roundId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -104,9 +132,9 @@ export namespace CoScientistTournamentRound {
     /**
      *   property status: active
      *
-     *   display name: 'WinningCandidateId'
+     *   display name: 'WinnerAssetId'
      */
-    readonly winningCandidateId: $PropType['string'] | undefined;
+    readonly winnerAssetId: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -128,16 +156,16 @@ export interface CoScientistTournamentRound extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CoScientistTournamentRound';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'roundId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CoScientistTournamentRound.ObjectSet;
     props: CoScientistTournamentRound.Props;
     linksType: CoScientistTournamentRound.Links;
     strictProps: CoScientistTournamentRound.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'roundId';
     apiName: 'CoScientistTournamentRound';
-    description: 'A tournament round where co-scientist agents compete to produce audio generation candidates evaluated by the judge module.';
+    description: 'A single round in the co-scientist tournament where multiple candidate assets are evaluated by the judge subsystem.';
     displayName: 'Co-Scientist Tournament Round';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,36 @@ export interface CoScientistTournamentRound extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatingJob: $ObjectMetadata.Link<AudioGenerationJob, false>;
+      evaluatedAssets: $ObjectMetadata.Link<MurakumoAsset, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'roundId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AssetId'
+       */
+      assetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CandidateCount'
+       */
+      candidateCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,12 +225,6 @@ export interface CoScientistTournamentRound extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,15 +237,27 @@ export interface CoScientistTournamentRound extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JudgeVerdict'
+       *   display name: 'IsConcluded'
        */
-      judgeVerdict: $PropertyDef<'string', 'nullable', 'single'>;
+      isConcluded: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParticipantCount'
+       *   display name: 'OntologyVerificationState'
        */
-      participantCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoundId'
+       */
+      roundId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,13 +279,13 @@ export interface CoScientistTournamentRound extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WinningCandidateId'
+       *   display name: 'WinnerAssetId'
        */
-      winningCandidateId: $PropertyDef<'string', 'nullable', 'single'>;
+      winnerAssetId: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CoScientistTournamentRound';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'roundId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +295,7 @@ export const CoScientistTournamentRound = {
   type: 'object',
   apiName: 'CoScientistTournamentRound',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'roundId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CoScientistTournamentRound',

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,147 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-audio under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objRitsuPersona = defineObject({
-  apiName: "RitsuPersona",
-  displayName: "Ritsu Composer Persona",
-  pluralDisplayName: "Ritsu Composer Personas",
-  description: "The persona definition for Ritsu (リツ), the composer actor responsible for music and SFX generation with emphasis on silence and whitespace.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    personaName: str(),
-    personaKanji: str(),
-    roleTitle: str(),
-    personaDescription: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objAudioGenerationJob = defineObject({
   apiName: "AudioGenerationJob",
   displayName: "Audio Generation Job",
   pluralDisplayName: "Audio Generation Jobs",
-  description: "A durable outer-loop job for generating music or SFX assets via Murakumo, running asynchronously on minutes-scale lease/tick/budget cycles.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "An async Murakumo generation job producing music or SFX assets; minutes-scale work managed by the durable outer loop (lease/tick/budget).",
+  primaryKeyPropertyApiName: "jobId",
+  titlePropertyApiName: "jobId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    jobId: str(),
     modality: str(),
     status: str(),
-    leaseId: str(),
-    tickCount: int(),
-    budgetRemaining: dbl(),
     startedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAssetGovernorRecord = defineObject({
-  apiName: "AssetGovernorRecord",
-  displayName: "Asset Governor Record",
-  pluralDisplayName: "Asset Governor Records",
-  description: "Governance record for audio assets, enforcing the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment pattern.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    governorVersion: str(),
-    containmentEnforced: bool(),
-    lastAuditAt: ts(),
-    violationCount: int(),
-    sealedIntelligenceHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAppendOnlyLedgerEntry = defineObject({
-  apiName: "AppendOnlyLedgerEntry",
-  displayName: "Append-Only Ledger Entry",
-  pluralDisplayName: "Append-Only Ledger Entrys",
-  description: "An immutable entry in the append-only ledger recording audio generation events, governance decisions, and asset lifecycle transitions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    entryType: str(),
-    payloadHash: str(),
-    previousEntryId: str(),
-    recordedAt: ts(),
-    immutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    completedAt: ts(),
+    budgetTokens: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,24 +153,26 @@ export const objAppendOnlyLedgerEntry = defineObject({
 
 export const objMurakumoAsset = defineObject({
   apiName: "MurakumoAsset",
-  displayName: "Murakumo Audio Asset",
-  pluralDisplayName: "Murakumo Audio Assets",
-  description: "A generated audio asset (music track or SFX clip) produced by the Murakumo generation system under governor oversight.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  displayName: "Murakumo Asset",
+  pluralDisplayName: "Murakumo Assets",
+  description: "A generated audio artifact (music track or SFX clip) produced by the Murakumo engine and subject to governor admission.",
+  primaryKeyPropertyApiName: "assetId",
+  titlePropertyApiName: "assetId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    assetModality: str(),
+    assetId: str(),
+    assetType: str(),
+    publishedAt: ts(),
     durationSeconds: dbl(),
     sampleRateHz: int(),
-    storagePath: str(),
-    publicationStatus: str(),
-    generatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    jobId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,76 +182,115 @@ export const objCoScientistTournamentRound = defineObject({
   apiName: "CoScientistTournamentRound",
   displayName: "Co-Scientist Tournament Round",
   pluralDisplayName: "Co-Scientist Tournament Rounds",
-  description: "A tournament round where co-scientist agents compete to produce audio generation candidates evaluated by the judge module.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "A single round in the co-scientist tournament where multiple candidate assets are evaluated by the judge subsystem.",
+  primaryKeyPropertyApiName: "roundId",
+  titlePropertyApiName: "roundId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    roundId: str(),
     roundNumber: int(),
-    participantCount: int(),
-    judgeVerdict: str(),
-    winningCandidateId: str(),
+    candidateCount: int(),
+    winnerAssetId: str(),
     concludedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isConcluded: bool(),
+    assetId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkGovernedByAssetGovernor = defineLink({
-  apiName: "governedByAssetGovernor",
-  one: {
-    object: objMurakumoAsset,
-    metadata: {
-      apiName: "governedAssets",
-      displayName: "governedAssets",
-      pluralDisplayName: "governedAssets",
-      visibility: "NORMAL",
-    },
+export const objAssetGovernorRecord = defineObject({
+  apiName: "AssetGovernorRecord",
+  displayName: "Asset Governor Record",
+  pluralDisplayName: "Asset Governor Records",
+  description: "An independent governor record that enforces containment policy on Murakumo assets — sealed intelligence ⊣ independent governor ⊣ append-only ledger.",
+  primaryKeyPropertyApiName: "governorId",
+  titlePropertyApiName: "governorId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    governorId: str(),
+    policyVersion: str(),
+    admissionDecision: str(),
+    reviewedAt: ts(),
+    containmentEnforced: bool(),
+    assetId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objAssetGovernorRecord,
-    metadata: {
-      apiName: "governingRecord",
-      displayName: "governingRecord",
-      pluralDisplayName: "governingRecord",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkRecordedInLedger = defineLink({
-  apiName: "recordedInLedger",
-  one: {
-    object: objMurakumoAsset,
-    metadata: {
-      apiName: "ledgerEntries",
-      displayName: "ledgerEntries",
-      pluralDisplayName: "ledgerEntries",
-      visibility: "NORMAL",
-    },
+export const objAppendOnlyLedgerEntry = defineObject({
+  apiName: "AppendOnlyLedgerEntry",
+  displayName: "Append-Only Ledger Entry",
+  pluralDisplayName: "Append-Only Ledger Entrys",
+  description: "An immutable entry in the append-only ledger recording governance decisions, tournament outcomes, and asset lifecycle events.",
+  primaryKeyPropertyApiName: "entryId",
+  titlePropertyApiName: "entryId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entryId: str(),
+    eventType: str(),
+    payloadDigest: str(),
+    recordedAt: ts(),
+    isImmutable: bool(),
+    governorId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objAppendOnlyLedgerEntry,
-    metadata: {
-      apiName: "recordedAsset",
-      displayName: "recordedAsset",
-      pluralDisplayName: "recordedAsset",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
 });
 
-export const linkProducedByGenerationJob = defineLink({
-  apiName: "producedByGenerationJob",
+export const objRitsuPersona = defineObject({
+  apiName: "RitsuPersona",
+  displayName: "Ritsu Persona",
+  pluralDisplayName: "Ritsu Personas",
+  description: "The persona record for リツ (Ritsu), the composer actor — '静けさを恐れない作曲家。曲もSFXも間を大事にする — 音数より余白で語る。'",
+  primaryKeyPropertyApiName: "personaId",
+  titlePropertyApiName: "personaId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    personaId: str(),
+    personaName: str(),
+    role: str(),
+    personaDigest: str(),
+    activeSince: ts(),
+    jobId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkProducedMurakumoAsset = defineLink({
+  apiName: "producedMurakumoAsset",
   one: {
-    object: objMurakumoAsset,
+    object: objAudioGenerationJob,
     metadata: {
       apiName: "producedAssets",
       displayName: "producedAssets",
@@ -284,21 +299,21 @@ export const linkProducedByGenerationJob = defineLink({
     },
   },
   toMany: {
-    object: objAudioGenerationJob,
+    object: objMurakumoAsset,
     metadata: {
-      apiName: "producingJob",
-      displayName: "producingJob",
-      pluralDisplayName: "producingJob",
+      apiName: "sourceJob",
+      displayName: "sourceJob",
+      pluralDisplayName: "sourceJob",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "jobId",
 });
 
 export const linkEvaluatedInTournament = defineLink({
   apiName: "evaluatedInTournament",
   one: {
-    object: objAudioGenerationJob,
+    object: objMurakumoAsset,
     metadata: {
       apiName: "tournamentRounds",
       displayName: "tournamentRounds",
@@ -309,13 +324,59 @@ export const linkEvaluatedInTournament = defineLink({
   toMany: {
     object: objCoScientistTournamentRound,
     metadata: {
-      apiName: "evaluatingJob",
-      displayName: "evaluatingJob",
-      pluralDisplayName: "evaluatingJob",
+      apiName: "evaluatedAssets",
+      displayName: "evaluatedAssets",
+      pluralDisplayName: "evaluatedAssets",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "assetId",
+});
+
+export const linkGovernedByRecord = defineLink({
+  apiName: "governedByRecord",
+  one: {
+    object: objMurakumoAsset,
+    metadata: {
+      apiName: "governorRecords",
+      displayName: "governorRecords",
+      pluralDisplayName: "governorRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAssetGovernorRecord,
+    metadata: {
+      apiName: "governedAsset",
+      displayName: "governedAsset",
+      pluralDisplayName: "governedAsset",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "assetId",
+});
+
+export const linkRecordedInLedger = defineLink({
+  apiName: "recordedInLedger",
+  one: {
+    object: objAssetGovernorRecord,
+    metadata: {
+      apiName: "ledgerEntries",
+      displayName: "ledgerEntries",
+      pluralDisplayName: "ledgerEntries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAppendOnlyLedgerEntry,
+    metadata: {
+      apiName: "sourceGovernorRecord",
+      displayName: "sourceGovernorRecord",
+      pluralDisplayName: "sourceGovernorRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "governorId",
 });
 
 export const linkOperatedByPersona = defineLink({
@@ -338,77 +399,66 @@ export const linkOperatedByPersona = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "jobId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiAudioActorToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiAudioActorGovernedRecords",
+      displayName: "itonamiAudioActorGovernedRecords",
+      pluralDisplayName: "itonamiAudioActorGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAudioGenerationJob,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiAudioActorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiAudioActorDomainItems",
+      displayName: "itonamiAudioActorDomainItems",
+      pluralDisplayName: "itonamiAudioActorDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAudioGenerationJob,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionInitiateMurakumoGeneration = defineCreateObjectAction({
   objectType: objAudioGenerationJob,
   apiName: "initiate-murakumo-generation",
   displayName: "Initiate Murakumo Generation",
-  description: "Create a new durable outer-loop generation job for music or SFX production under the lease/tick/budget pattern.",
+  description: "Dispatches a new Murakumo generation job for music or SFX production, allocating token budget and setting egress posture.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    jobId: reqStr(),
     modality: reqStr(),
     status: reqStr(),
-    leaseId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEnforceAssetGovernance = defineCreateObjectAction({
-  objectType: objAssetGovernorRecord,
-  apiName: "enforce-asset-governance",
-  displayName: "Enforce Asset Governance",
-  description: "Apply the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment check to an audio asset.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    governorVersion: reqStr(),
-    containmentEnforced: reqBool(),
-    lastAuditAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendLedgerEntry = defineCreateObjectAction({
-  objectType: objAppendOnlyLedgerEntry,
-  apiName: "append-ledger-entry",
-  displayName: "Append Ledger Entry",
-  description: "Record an immutable event in the append-only ledger with chain integrity verification.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    entryType: reqStr(),
-    payloadHash: reqStr(),
-    previousEntryId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishAudioAsset = defineCreateObjectAction({
-  objectType: objMurakumoAsset,
-  apiName: "publish-audio-asset",
-  displayName: "Publish Audio Asset",
-  description: "Transition an audio asset from reviewed to published status after governance approval.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    assetModality: reqStr(),
-    durationSeconds: reqDbl(),
-    sampleRateHz: reqInt(),
+    startedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -421,13 +471,70 @@ export const actionConcludeTournamentRound = defineCreateObjectAction({
   objectType: objCoScientistTournamentRound,
   apiName: "conclude-tournament-round",
   displayName: "Conclude Tournament Round",
-  description: "Finalize a co-scientist tournament round with judge verdict and winning candidate selection.",
+  description: "Marks a co-scientist tournament round as concluded, recording the winner asset and advancing the durable outer loop.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    roundId: reqStr(),
     roundNumber: reqInt(),
-    participantCount: reqInt(),
-    judgeVerdict: reqStr(),
+    candidateCount: reqInt(),
+    winnerAssetId: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEnforceAssetGovernance = defineCreateObjectAction({
+  objectType: objAssetGovernorRecord,
+  apiName: "enforce-asset-governance",
+  displayName: "Enforce Asset Governance",
+  description: "Applies the independent governor policy to a Murakumo asset, producing an admission decision under the containment pattern.",
+  status: "active",
+  parameterConfiguration: {
+    governorId: reqStr(),
+    policyVersion: reqStr(),
+    admissionDecision: reqStr(),
+    reviewedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionAppendLedgerEntry = defineCreateObjectAction({
+  objectType: objAppendOnlyLedgerEntry,
+  apiName: "append-ledger-entry",
+  displayName: "Append Ledger Entry",
+  description: "Appends an immutable event record to the append-only ledger for audit and containment traceability.",
+  status: "active",
+  parameterConfiguration: {
+    entryId: reqStr(),
+    eventType: reqStr(),
+    payloadDigest: reqStr(),
+    recordedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishAudioAsset = defineCreateObjectAction({
+  objectType: objMurakumoAsset,
+  apiName: "publish-audio-asset",
+  displayName: "Publish Audio Asset",
+  description: "Publishes a governance-admitted Murakumo asset to the Datalad storage profile for downstream consumption.",
+  status: "active",
+  parameterConfiguration: {
+    assetId: reqStr(),
+    assetType: reqStr(),
+    publishedAt: reqTs(),
+    durationSeconds: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

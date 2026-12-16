@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.gftdaudioactor.ontology
+(ontology cloud.itonami.itonamiaudioactor.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-audio")
-  (:iri-base "https://itonami.cloud/ns/gftd-audio-actor#")
+  (:iri-base "https://itonami.cloud/ns/itonami-audio-actor#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :gftd-audio-actor/RitsuPersona
+  (class :itonami-audio-actor/AudioGenerationJob
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-audio-actor/entityId)
-    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/personaName :gftd-audio-actor/personaKanji :gftd-audio-actor/roleTitle :gftd-audio-actor/personaDescription :gftd-audio-actor/isActive])
-    (:invariant "Sealed intelligence must never be directly accessible outside the governor containment pattern")
-    (:meaning "Containment boundary preventing unauthorized access to generation intelligence"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-audio-actor/jobId)
+    (:required [:itonami-audio-actor/jobId :itonami-audio-actor/modality :itonami-audio-actor/status :itonami-audio-actor/startedAt :itonami-audio-actor/completedAt :itonami-audio-actor/budgetTokens])
+    (:invariant "No MurakumoAsset may reach published state without passing through an AssetGovernorRecord admission decision.")
+    (:meaning "Containment boundary ensuring the sealed intelligence (generation engine) cannot directly bypass the independent governor."))
 
-  (class :gftd-audio-actor/AudioGenerationJob
+  (class :itonami-audio-actor/MurakumoAsset
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-audio-actor/entityId)
-    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/modality :gftd-audio-actor/status :gftd-audio-actor/leaseId :gftd-audio-actor/tickCount :gftd-audio-actor/budgetRemaining :gftd-audio-actor/startedAt])
-    (:invariant "Long-running generation work must use the durable outer loop, never a StateGraph interrupt")
-    (:meaning "Lease/tick/budget execution model for minutes-scale async generation jobs"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-audio-actor/assetId)
+    (:required [:itonami-audio-actor/assetId :itonami-audio-actor/assetType :itonami-audio-actor/publishedAt :itonami-audio-actor/durationSeconds :itonami-audio-actor/sampleRateHz :itonami-audio-actor/jobId])
+    (:invariant "Governor decisions must be recorded in AppendOnlyLedgerEntry before any MurakumoAsset transitions to admitted or rejected state.")
+    (:meaning "The governor subsystem that enforces containment policy independently of the generation intelligence."))
 
-  (class :gftd-audio-actor/AssetGovernorRecord
+  (class :itonami-audio-actor/CoScientistTournamentRound
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-audio-actor/entityId)
-    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/governorVersion :gftd-audio-actor/containmentEnforced :gftd-audio-actor/lastAuditAt :gftd-audio-actor/violationCount :gftd-audio-actor/sealedIntelligenceHash])
-    (:invariant "Each ledger entry must reference its previous entry to maintain chain integrity")
-    (:meaning "Immutable event chain ensuring auditability and tamper-evidence"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-audio-actor/roundId)
+    (:required [:itonami-audio-actor/roundId :itonami-audio-actor/roundNumber :itonami-audio-actor/candidateCount :itonami-audio-actor/winnerAssetId :itonami-audio-actor/concludedAt :itonami-audio-actor/isConcluded :itonami-audio-actor/assetId])
+    (:invariant "Ledger entries are append-only; once written, no mutation is permitted. isImmutable must always be true.")
+    (:meaning "Immutable audit trail guaranteeing that all governance and lifecycle events are permanently recorded."))
 
-  (class :gftd-audio-actor/AppendOnlyLedgerEntry
+  (class :itonami-audio-actor/AssetGovernorRecord
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-audio-actor/entityId)
-    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/entryType :gftd-audio-actor/payloadHash :gftd-audio-actor/previousEntryId :gftd-audio-actor/recordedAt :gftd-audio-actor/immutable])
-    (:invariant "Every generation job must declare exactly one modality (music or sfx) before dispatch")
-    (:meaning "Routing gate that dispatches generation jobs to music or SFX pipelines"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-audio-actor/governorId)
+    (:required [:itonami-audio-actor/governorId :itonami-audio-actor/policyVersion :itonami-audio-actor/admissionDecision :itonami-audio-actor/reviewedAt :itonami-audio-actor/containmentEnforced :itonami-audio-actor/assetId])
+    (:invariant "AudioGenerationJob status transitions must follow the state machine: pending → running → completed|failed, with no backward transitions.")
+    (:meaning "The lease/tick/budget loop that drives long-running Murakumo generation jobs rather than a StateGraph interrupt."))
 
-  (class :gftd-audio-actor/MurakumoAsset
+  (class :itonami-audio-actor/AppendOnlyLedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-audio-actor/entityId)
-    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/assetModality :gftd-audio-actor/durationSeconds :gftd-audio-actor/sampleRateHz :gftd-audio-actor/storagePath :gftd-audio-actor/publicationStatus :gftd-audio-actor/generatedAt])
-    (:invariant "Generated assets must preserve intentional silence; density alone is not a quality metric")
-    (:meaning "Quality invariant ensuring generated audio respects silence and negative space"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-audio-actor/entryId)
+    (:required [:itonami-audio-actor/entryId :itonami-audio-actor/eventType :itonami-audio-actor/payloadDigest :itonami-audio-actor/recordedAt :itonami-audio-actor/isImmutable :itonami-audio-actor/governorId])
+    (:invariant "Every AudioGenerationJob and MurakumoAsset must have modality set to exactly 'music' or 'sfx' — no other values are permitted.")
+    (:meaning "Ensures the actor correctly scopes its generation to either :music or :sfx modality."))
 
-  (class :gftd-audio-actor/CoScientistTournamentRound
+  (class :itonami-audio-actor/RitsuPersona
     (:extends [:kotoba/Resource])
-    (:implements [:gftd-audio-actor/DomainGovernedArtifact])
-    (:primary-key :gftd-audio-actor/entityId)
-    (:required [:gftd-audio-actor/entityId :gftd-audio-actor/roundNumber :gftd-audio-actor/participantCount :gftd-audio-actor/judgeVerdict :gftd-audio-actor/winningCandidateId :gftd-audio-actor/concludedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :itonami-audio-actor/personaId)
+    (:required [:itonami-audio-actor/personaId :itonami-audio-actor/personaName :itonami-audio-actor/role :itonami-audio-actor/personaDigest :itonami-audio-actor/activeSince :itonami-audio-actor/jobId])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A tournament round where co-scientist agents compete to produce audio generation candidates evaluated by the judge module."))
+    (:meaning "The persona record for リツ (Ritsu), the composer actor — '静けさを恐れない作曲家。曲もSFXも間を大事にする — 音数より余白で語る。'"))
 
-  (relation :gftd-audio-actor/governedByAssetGovernor
-    (:from :gftd-audio-actor/MurakumoAsset)
-    (:to :gftd-audio-actor/AssetGovernorRecord)
-    (:foreign-key :gftd-audio-actor/entityId))
+  (relation :itonami-audio-actor/producedMurakumoAsset
+    (:from :itonami-audio-actor/AudioGenerationJob)
+    (:to :itonami-audio-actor/MurakumoAsset)
+    (:foreign-key :itonami-audio-actor/jobId))
 
-  (relation :gftd-audio-actor/recordedInLedger
-    (:from :gftd-audio-actor/MurakumoAsset)
-    (:to :gftd-audio-actor/AppendOnlyLedgerEntry)
-    (:foreign-key :gftd-audio-actor/entityId))
+  (relation :itonami-audio-actor/evaluatedInTournament
+    (:from :itonami-audio-actor/MurakumoAsset)
+    (:to :itonami-audio-actor/CoScientistTournamentRound)
+    (:foreign-key :itonami-audio-actor/assetId))
 
-  (relation :gftd-audio-actor/producedByGenerationJob
-    (:from :gftd-audio-actor/MurakumoAsset)
-    (:to :gftd-audio-actor/AudioGenerationJob)
-    (:foreign-key :gftd-audio-actor/entityId))
+  (relation :itonami-audio-actor/governedByRecord
+    (:from :itonami-audio-actor/MurakumoAsset)
+    (:to :itonami-audio-actor/AssetGovernorRecord)
+    (:foreign-key :itonami-audio-actor/assetId))
 
-  (relation :gftd-audio-actor/evaluatedInTournament
-    (:from :gftd-audio-actor/AudioGenerationJob)
-    (:to :gftd-audio-actor/CoScientistTournamentRound)
-    (:foreign-key :gftd-audio-actor/entityId))
+  (relation :itonami-audio-actor/recordedInLedger
+    (:from :itonami-audio-actor/AssetGovernorRecord)
+    (:to :itonami-audio-actor/AppendOnlyLedgerEntry)
+    (:foreign-key :itonami-audio-actor/governorId))
 
-  (relation :gftd-audio-actor/operatedByPersona
-    (:from :gftd-audio-actor/AudioGenerationJob)
-    (:to :gftd-audio-actor/RitsuPersona)
-    (:foreign-key :gftd-audio-actor/entityId))
+  (relation :itonami-audio-actor/operatedByPersona
+    (:from :itonami-audio-actor/AudioGenerationJob)
+    (:to :itonami-audio-actor/RitsuPersona)
+    (:foreign-key :itonami-audio-actor/jobId))
 
-  (action :gftd-audio-actor/initiate-murakumo-generation
-    (:target :gftd-audio-actor/AudioGenerationJob)
+  (cross-relation :itonami-audio-actor/itonamiAudioActorToRepositoryAnchor
+    (:from :itonami-audio-actor/AudioGenerationJob)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :itonami-audio-actor/repositoryAnchorId))
+
+  (cross-relation :itonami-audio-actor/itonamiAudioActorToCanonicalParent
+    (:from :itonami-audio-actor/AudioGenerationJob)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :itonami-audio-actor/canonicalTargetId))
+
+  (action :itonami-audio-actor/initiate-murakumo-generation
+    (:target :itonami-audio-actor/AudioGenerationJob)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new durable outer-loop generation job for music or SFX production under the lease/tick/budget pattern."))
+    (:meaning "Dispatches a new Murakumo generation job for music or SFX production, allocating token budget and setting egress posture."))
 
-  (action :gftd-audio-actor/enforce-asset-governance
-    (:target :gftd-audio-actor/AssetGovernorRecord)
+  (action :itonami-audio-actor/conclude-tournament-round
+    (:target :itonami-audio-actor/CoScientistTournamentRound)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Apply the sealed intelligence ⊣ independent governor ⊣ append-only ledger containment check to an audio asset."))
+    (:meaning "Marks a co-scientist tournament round as concluded, recording the winner asset and advancing the durable outer loop."))
 
-  (action :gftd-audio-actor/append-ledger-entry
-    (:target :gftd-audio-actor/AppendOnlyLedgerEntry)
+  (action :itonami-audio-actor/enforce-asset-governance
+    (:target :itonami-audio-actor/AssetGovernorRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record an immutable event in the append-only ledger with chain integrity verification."))
+    (:meaning "Applies the independent governor policy to a Murakumo asset, producing an admission decision under the containment pattern."))
 
-  (action :gftd-audio-actor/publish-audio-asset
-    (:target :gftd-audio-actor/MurakumoAsset)
+  (action :itonami-audio-actor/append-ledger-entry
+    (:target :itonami-audio-actor/AppendOnlyLedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transition an audio asset from reviewed to published status after governance approval."))
+    (:meaning "Appends an immutable event record to the append-only ledger for audit and containment traceability."))
 
-  (action :gftd-audio-actor/conclude-tournament-round
-    (:target :gftd-audio-actor/CoScientistTournamentRound)
+  (action :itonami-audio-actor/publish-audio-asset
+    (:target :itonami-audio-actor/MurakumoAsset)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Finalize a co-scientist tournament round with judge verdict and winning candidate selection."))
+    (:meaning "Publishes a governance-admitted Murakumo asset to the Datalad storage profile for downstream consumption."))
 
 )
